@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รู้จักกูแค่ไหน?</title>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<!-- FontAwesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #111827, #312e81);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+.container { width: 100%; max-width: 500px; }
+.card {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+}
+h1 { text-align: center; margin-top: 0; font-weight: 800; }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: #6366f1;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+button:hover { transform: scale(1.02); background: #818cf8; }
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 12px;
+  outline: none;
+  background: rgba(0,0,0,0.3);
+  color: white;
+  font-size: 14px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+input:focus { border-color: #818cf8; }
+.option {
+  background: rgba(255,255,255,0.12);
+  text-align: left;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.option.correct { background: #16a34a !important; }
+.option.wrong { background: #dc2626 !important; }
+.hidden { display: none; }
+.question-number { opacity: 0.7; font-size: 14px; margin-bottom: 8px; }
+.score { text-align: center; font-size: 45px; font-weight: 900; color: #818cf8; }
+.small { opacity: 0.7; text-align: center; font-size: 14px; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- HOME VIEW -->
+  <div id="home" class="card">
+    <div class="text-center mb-4">
+      <div class="w-16 h-16 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center mx-auto mb-3 text-3xl">
+        🧠
+      </div>
+      <h1>รู้จักกูแค่ไหน?</h1>
+      <p class="small mt-2">
+        สร้าง Quiz แล้วส่งให้เพื่อนลองตอบดูว่า<br>
+        ใครคือเพื่อนแท้ตัวจริง 😂
+      </p>
+    </div>
+
+    <button onclick="showCreate()"><i class="fa-solid fa-pen-to-square mr-2"></i> สร้าง Quiz ของมึง</button>
+    <button onclick="showPlay()" style="background: #4f46e5;"><i class="fa-solid fa-gamepad mr-2"></i> เล่น Quiz ล่าสุด</button>
+  </div>
+
+
+  <!-- CREATE VIEW -->
+  <div id="create" class="card hidden">
+    <h1>📝 สร้าง Quiz</h1>
+    <input id="ownerName" placeholder="ชื่อของมึง (เช่น บอยส카ย์)">
+
+    <div id="questions" class="space-y-4 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+    <button onclick="addQuestion()" style="background: #334155;"><i class="fa-solid fa-plus mr-1"></i> เพิ่มคำถาม</button>
+    <button onclick="saveQuiz()">🚀 บันทึกและเล่นเลย</button>
+    <button onclick="goHome()" style="background: transparent; border: 1px solid rgba(255,255,255,0.2);">← กลับหน้าหลัก</button>
+  </div>
+
+
+  <!-- PLAY VIEW -->
+  <div id="play" class="card hidden">
+    <div class="flex justify-between items-center mb-2">
+      <div class="question-number" id="questionNumber"></div>
+      <div class="text-xs text-indigo-400 font-bold" id="quizOwnerTag"></div>
+    </div>
+
+    <h2 id="questionText" class="text-lg font-bold mb-4"></h2>
+    <div id="options" class="space-y-2"></div>
+  </div>
+
+
+  <!-- RESULT VIEW -->
+  <div id="result" class="card hidden text-center">
+    <h1>🎉 ผลลัพธ์คะแนน</h1>
+    <div class="score my-4" id="score"></div>
+    <p id="resultText" class="text-base font-semibold mb-6"></p>
+
+    <button onclick="shareResult()" style="background: #059669;" class="mb-2"><i class="fa-solid fa-share-nodes mr-2"></i> คัดลอกผลลัพธ์ไปอวดเพื่อน</button>
+    <button onclick="showPlay()" style="background: #4f46e5;"><i class="fa-solid fa-rotate-right mr-2"></i> เล่นอีกครั้ง</button>
+    <button onclick="goHome()" style="background: transparent; border: 1px solid rgba(255,255,255,0.2);">🏠 หน้าหลัก</button>
+  </div>
+
+</div>
+
+
+<script>
+let quiz = [];
+let currentQuestion = 0;
+let score = 0;
+let currentOwner = "";
+
+function hideAll() {
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("create").classList.add("hidden");
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+}
+
+function goHome() {
+  hideAll();
+  document.getElementById("home").classList.remove("hidden");
+}
+
+function showCreate() {
+  hideAll();
+  document.getElementById("create").classList.remove("hidden");
+  document.getElementById("questions").innerHTML = "";
+  addQuestion();
+}
+
+function addQuestion() {
+  const box = document.createElement("div");
+  box.className = "p-3 rounded-xl bg-black/20 border border-white/10 mt-3";
+  box.innerHTML = `
+    <input class="q font-bold" placeholder="คำถาม เช่น กูชอบกินอะไร?">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+      <input class="a" placeholder="ตัวเลือก ก">
+      <input class="a" placeholder="ตัวเลือก ข">
+      <input class="a" placeholder="ตัวเลือก ค">
+      <input class="a" placeholder="ตัวเลือก ง">
+    </div>
+    <div class="mt-2 flex items-center justify-between">
+      <span class="text-xs opacity-70">ข้อที่ถูกต้อง (ใส่เลข 1-4):</span>
+      <input class="correct w-20 text-center font-bold" type="number" min="1" max="4" placeholder="1-4">
+    </div>
+  `;
+  document.getElementById("questions").appendChild(box);
+}
+
+function saveQuiz() {
+  const name = document.getElementById("ownerName").value.trim();
+  if (!name) {
+    alert("ใส่ชื่อก่อนดิเพื่อน 😂");
+    return;
+  }
+
+  const boxes = document.querySelectorAll("#questions > div");
+  let tempQuiz = [];
+
+  boxes.forEach(box => {
+    const question = box.querySelector(".q").value.trim();
+    const answers = [...box.querySelectorAll(".a")].map(x => x.value.trim());
+    const correctVal = box.querySelector(".correct").value.trim();
+    const correct = Number(correctVal) - 1;
+
+    if (question && answers.every(x => x !== "") && correct >= 0 && correct <= 3) {
+      tempQuiz.push({ question, answers, correct });
+    }
+  });
+
+  if (tempQuiz.length === 0) {
+    alert("กรุณากรอกคำถาม ตัวเลือก และระบุเฉลยให้ครบถ้วนด้วย 💀");
+    return;
+  }
+
+  quiz = tempQuiz;
+  currentOwner = name;
+
+  localStorage.setItem("myQuiz", JSON.stringify({ name, quiz }));
+  alert("สร้าง Quiz สำเร็จ! 🎉 ลุยกันเลย");
+  showPlay();
+}
+
+function showPlay() {
+  const saved = localStorage.getItem("myQuiz");
+  if (!saved) {
+    alert("ยังไม่มี Quiz ในเครื่อง ไปสร้างก่อนนะ 😭");
+    showCreate();
+    return;
+  }
+
+  const data = JSON.parse(saved);
+  quiz = data.quiz;
+  currentOwner = data.name;
+
+  currentQuestion = 0;
+  score = 0;
+
+  hideAll();
+  document.getElementById("play").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = quiz[currentQuestion];
+  document.getElementById("questionNumber").textContent = `ข้อ ${currentQuestion + 1} / ${quiz.length}`;
+  document.getElementById("quizOwnerTag").textContent = `Quiz ของ: ${currentOwner}`;
+  document.getElementById("questionText").textContent = q.question;
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.answers.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<b>${String.fromCharCode(65 + index)}.</b> ${answer}`;
+    btn.onclick = () => answerQuestion(index, btn);
+    options.appendChild(btn);
+  });
+}
+
+function answerQuestion(index, button) {
+  const correct = quiz[currentQuestion].correct;
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (index === correct) {
+    score++;
+    button.classList.add("correct");
+  } else {
+    button.classList.add("wrong");
+    buttons[correct].classList.add("correct");
+  }
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion >= quiz.length) {
+      showResult();
+    } else {
+      showQuestion();
+    }
+  }, 900);
+}
+
+function showResult() {
+  hideAll();
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("score").textContent = `${score} / ${quiz.length}`;
+
+  let text = "";
+  const percent = (score / quiz.length) * 100;
+
+  if (percent === 100) text = "🔥 รู้จักกันยันไส้ติ่งแล้วมั้งเนี่ย!";
+  else if (percent >= 80) text = "❤️ เพื่อนสนิทตัวจริงเสียงจริง!";
+  else if (percent >= 50) text = "😎 ก็พอรู้นิสัยกันอยู่นะเนี่ย";
+  else if (percent >= 20) text = "💀 มึงเคยคุยกับเขาบ้างป่าวเนี่ย?";
+  else text = "😭 ใครวะเนี่ย ไม่รู้จักกันเลยมั้ง!";
+
+  document.getElementById("resultText").textContent = text;
+}
+
+function shareResult() {
+  const shareText = `ฉันทำแบบทดสอบ "รู้จัก ${currentOwner} แค่ไหน?" ได้คะแนน ${score}/${quiz.length} คะแนน! มาลองเล่นดูกันเถอะ 😂`;
+  navigator.clipboard.writeText(shareText).then(() => {
+    alert("คัดลอกผลลัพธ์สำเร็จ! นำไปวางส่งให้เพื่อนดูได้เลย 📋");
+  });
+}
+</script>
+
+</body>
+</html>
